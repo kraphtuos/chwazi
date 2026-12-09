@@ -89,8 +89,7 @@ impl App {
     ///
     /// Keys off `alive`, not whether the map is empty: a just-lifted finger
     /// stays in the map while it shrinks out, and landing in `Gather` because
-    /// of it would strand the screen there once it is removed — and `Idle` is
-    /// the only phase that draws the "place a finger" hint.
+    /// of it would strand the screen there once it is removed.
     pub(crate) fn regather(&mut self) {
         self.phase = if self.fingers.values().any(|f| f.alive) {
             Phase::Gather { changed: self.now }

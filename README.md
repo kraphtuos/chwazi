@@ -22,7 +22,9 @@ on desktop (single pointer). The control bar auto-hides while fingers are down.
 - **Rust + `web-sys`** driving a full-screen `<canvas>` via Pointer Events and
   `requestAnimationFrame`. No JS framework, no runtime dependencies.
 - Randomness via `Math.random()` (no `getrandom`/`rand` needed).
-- **PWA**: web-app manifest, icon, and a `sw.js` service worker for offline use.
+- **PWA**: web-app manifest, icon, and a `sw.js` service worker that serves
+  every launch from the cache (instant start-up, works offline) and fetches
+  new builds in the background, applying them on the next launch.
   Installable to home screen / desktop.
 
 ## Prerequisites

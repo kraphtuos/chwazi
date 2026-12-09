@@ -48,10 +48,6 @@ impl App {
             }
         }
 
-        if matches!(self.phase, Phase::Idle) && self.fingers.is_empty() {
-            self.draw_hint();
-        }
-
         // While gathering, each ring starts fully in the lighter colour and the
         // shaded (saturated) area grows to a full circle as the countdown runs —
         // but only once at least two fingers are down. The instant it completes,
@@ -356,21 +352,6 @@ impl App {
                 arc: None,
             });
         }
-    }
-
-    fn draw_hint(&self) {
-        let ctx = &self.ctx;
-        let (cx, cy) = (self.width / 2.0, self.height / 2.0);
-        ctx.save();
-        ctx.set_text_align("center");
-        ctx.set_text_baseline("middle");
-        ctx.set_fill_style_str("rgba(255,255,255,0.85)");
-        ctx.set_font("600 26px system-ui, sans-serif");
-        let _ = ctx.fill_text("Everyone, place a finger", cx, cy - 14.0);
-        ctx.set_fill_style_str("rgba(255,255,255,0.5)");
-        ctx.set_font("400 17px system-ui, sans-serif");
-        let _ = ctx.fill_text("Hold still \u{2014} it picks after a moment", cx, cy + 20.0);
-        ctx.restore();
     }
 
     /// Small dev-only overlay showing when this build was produced (local time),
