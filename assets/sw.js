@@ -110,45 +110,64 @@ self.addEventListener('activate', (e) => {
     );
 });
 
+// Every `respondWith` / `waitUntil` call happens right here, synchronously,
+// so the event's lifetime never depends on a response still being pending.
+// Each response promise also falls back to the network on any cache error: a
+// rejected launch response is a blank screen.
 self.addEventListener('fetch', (e) => {
     const req = e.request;
     if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
     if (req.mode === 'navigate') {
-        e.respondWith(launch(e));
+        e.respondWith(launch(req));
+        e.waitUntil(update().catch(() => { }));
+    } else if (HASHED.test(new URL(req.url).pathname)) {
+        e.respondWith(immutable(req));
     } else {
-        e.respondWith(asset(e, HASHED.test(new URL(req.url).pathname)));
+        // Started now so `waitUntil` can cover the refresh even after the
+        // cached copy has been sent.
+        const net = refresh(req);
+        e.waitUntil(net.catch(() => { }));
+        e.respondWith(cachedOr(req, net));
     }
 });
 
-// A launch: the cached shell at once, with the update check in the background.
-// Only with nothing cached yet (first visit, or storage was cleared) does it
-// wait on the network.
-async function launch(e) {
-    const cache = await caches.open(CACHE);
-    const hit = await cache.match(SHELL, MATCH);
-    // Registered while the response is still pending, as waitUntil requires.
-    e.waitUntil(update().catch(() => { }));
-    if (hit) return hit;
+// A launch: the cached shell at once, while `update` checks for a new build in
+// the background. Only with nothing cached yet (first visit, or storage was
+// cleared) does it wait on the network. Any cache error falls through to the
+// network too: a launch must never fail because of the cache.
+async function launch(req) {
     try {
-        return await fetch(e.request);
-    } catch {
-        return Response.error();
-    }
+        const hit = await (await caches.open(CACHE)).match(SHELL, MATCH);
+        if (hit) return hit;
+    } catch { }
+    return fetch(req);
 }
 
-// Any other file, from the cache when there. A hashed file is immutable, so a
-// hit is final; an unhashed one (manifest, icons) is refreshed in the
-// background for next time.
-async function asset(e, immutable) {
-    const cache = await caches.open(CACHE);
-    const hit = await cache.match(e.request, MATCH);
-    if (hit && immutable) return hit;
-    const net = fetch(e.request).then(async (res) => {
-        if (res.ok) await cache.put(e.request, res.clone());
-        return res;
-    });
-    // Keep the worker alive for the refresh even after the cached copy is sent.
-    e.waitUntil(net.catch(() => { }));
-    if (hit) return hit;
-    return net.catch(() => Response.error());
+// A hashed file never changes, so a cached copy is final.
+async function immutable(req) {
+    try {
+        const hit = await (await caches.open(CACHE)).match(req, MATCH);
+        if (hit) return hit;
+    } catch { }
+    const res = await fetch(req);
+    if (res.ok) {
+        await caches.open(CACHE).then((c) => c.put(req, res.clone())).catch(() => { });
+    }
+    return res;
+}
+
+// An unhashed file (manifest, icons): fetched and re-cached for next time.
+async function refresh(req) {
+    const res = await fetch(req);
+    if (res.ok) await (await caches.open(CACHE)).put(req, res.clone());
+    return res;
+}
+
+// The cached copy if there is one, otherwise the network response.
+async function cachedOr(req, net) {
+    try {
+        const hit = await (await caches.open(CACHE)).match(req, MATCH);
+        if (hit) return hit;
+    } catch { }
+    return net;
 }
