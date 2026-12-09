@@ -44,7 +44,10 @@
 <body>
     <canvas id="c"></canvas>
 
-    <div id="ui">
+    <!-- Both bars start hidden and fade in on the app's first frame (see
+         `update_ui` in src/sim.rs), so they only appear once the WASM is
+         running and touches will register. -->
+    <div id="ui" class="hidden">
         <div class="seg" role="group" aria-label="mode">
             <button data-mode="one" class="active" aria-pressed="true">Pick&nbsp;One</button>
             <button data-mode="order" aria-pressed="false">Order</button>
@@ -58,7 +61,7 @@
         </div>
     </div>
 
-    <div id="dots" role="group" aria-label="extra dots">
+    <div id="dots" class="hidden" role="group" aria-label="extra dots">
         <button id="dminus" aria-label="remove a dot">&minus;</button>
         <span id="dcount" aria-live="polite">0</span>
         <button id="dplus" aria-label="add a dot">+</button>
