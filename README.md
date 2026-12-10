@@ -17,6 +17,10 @@ Put ≥2 fingers on the screen, hold still for ~2.5 s, and the pick fires. Lift 
 fingers to reset. Works with real multi-touch on phones/tablets and with a mouse
 on desktop (single pointer). The control bar auto-hides while fingers are down.
 
+On iOS, taps in the first ~0.5 s after launching the home-screen app are
+ignored. iOS holds them back during its launch animation; the app itself is
+ready by ~0.2 s.
+
 ## Tech
 
 - **Rust + `web-sys`** driving a full-screen `<canvas>` via Pointer Events and
