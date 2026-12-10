@@ -53,10 +53,15 @@ body {
 }
 
 /* Floating control bar. pointer-events is limited to the controls so
-   touches on empty space still reach the canvas underneath. */
+   touches on empty space still reach the canvas underneath.
+
+   Kept 36px from the top, not less: on some launches iOS draws a soft blur
+   over roughly the top 30px of a home-screen app's page (strongest at the
+   edge, gone by ~36px), and a bar any higher came out visibly blurred across
+   its top. Measured on an iPhone; the bottom edge has no such band. */
 #ui {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    top: calc(env(safe-area-inset-top, 0px) + 36px);
     left: 50%;
     transform: translateX(-50%);
     z-index: 10;
