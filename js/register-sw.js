@@ -23,6 +23,16 @@ if ('serviceWorker' in navigator) {
             }
         } else {
             navigator.serviceWorker.register('./sw.js').catch(() => { });
+            // Ask for persistent storage so iOS doesn't evict the service
+            // worker and its cached build when the phone runs low on space
+            // (that leaves the home-screen app black until it can reload
+            // from the network). WebKit grants it by its own heuristics,
+            // being a home-screen app among them; no prompt is shown, and a
+            // refusal changes nothing. Asked on every launch, as the answer
+            // may change.
+            if (navigator.storage && navigator.storage.persist) {
+                navigator.storage.persist().catch(() => { });
+            }
         }
     });
 }
